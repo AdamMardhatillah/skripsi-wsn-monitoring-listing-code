@@ -2,11 +2,11 @@
 #include <ESP8266HTTPClient.h>
 
 // --- Konfigurasi Jaringan Wi-Fi ---
-const char* ssid = "LAB PV";          // Sesuaikan dengan SSID Wi-Fi router / Untirta
-const char* password = "semestertua"; // Sesuaikan password Wi-Fi
+const char* ssid = "UNTIRTA";          // Sesuaikan dengan SSID Wi-Fi router / Untirta
+const char* password = ""; // Sesuaikan password Wi-Fi
 
 // Masukkan alamat IP Master yang muncul di Serial Monitor Master sebelumnya
-const char* masterIpAddress = "192.168.0.101"; 
+const char* masterIpAddress = ""; 
 
 void setup() {
   Serial.begin(115200);
