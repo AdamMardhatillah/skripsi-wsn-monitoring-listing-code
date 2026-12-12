@@ -21,13 +21,13 @@ FirebaseData firebaseData;
 FirebaseConfig config;
 FirebaseAuth auth;
 const char* FIREBASE_HOST = "monitoring-suhu-wsn-default-rtdb.asia-southeast1.firebasedatabase.app";
-const char* FIREBASE_AUTH = "jUDjsX17kvr8Fits242O4TpJ5Usf17g0d3Xm5yYD";
+const char* FIREBASE_AUTH = "YOUR_FIREBASE_SECRET_OR_TOKEN";
 // WiFi Credentials
 const char* ssid = "UNTIRTA";
-const char* password = "untirtajawara";
+const char* password = "YOUR_WIFI_PASSWORD";
 // Server & ESP-NOW
 ESP8266WebServer server(80);
-uint8_t slaveAddress[] = {0xCC, 0x7B, 0x5C, 0x4F, 0x97, 0x82}; // MAC Address Client 1
+uint8_t slaveAddress[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00}; // MAC Address Client 1
 bool sudahReinit = false;
 // Status & Data Transmisi
 struct_message incomingData;
