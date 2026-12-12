@@ -2,8 +2,8 @@
 #include <ESP8266WebServer.h>
 
 // --- Konfigurasi Jaringan Wi-Fi Master ---
-const char* ssid = "LAB PV";          // Sesuaikan dengan SSID Wi-Fi router / Untirta
-const char* password = "semestertua"; // Sesuaikan password Wi-Fi
+const char* ssid = "UNTIRTA";          // Sesuaikan dengan SSID Wi-Fi router / Untirta
+const char* password = ""; // Sesuaikan password Wi-Fi
 
 ESP8266WebServer server(80);
 
