@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Sensor WSN</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <style> 
+    [data-bs-theme="light"] body { background-color: #f0f2f5; } 
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">🌡️ Monitoring Suhu & Kelembaban </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      
+      <ul class="navbar-nav me-auto" id="mainTab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="nav-dashboard-tab" data-bs-toggle="tab" data-bs-target="#nav-dashboard" type="button" role="tab">Dashboard</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="nav-tabel-tab" data-bs-toggle="tab" data-bs-target="#nav-tabel" type="button" role="tab">Tabel Data</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="nav-tentang-tab" data-bs-toggle="tab" data-bs-target="#nav-tentang" type="button" role="tab">Tentang</button>
+        </li>
+      </ul>
+
+      <div class="d-flex align-items-center mt-2 mt-lg-0 gap-3">
+        <!-- PERBAIKAN: Menambahkan white-space: nowrap agar teks panjang tidak turun baris -->
+        <span class="badge bg-secondary border border-light px-3 py-2 shadow-sm fs-6 d-flex align-items-center" id="clockWIB" style="letter-spacing: 1px; white-space: nowrap;">
+          🕒 Memuat waktu...
+        </span>
+        <button class="btn btn-outline-light btn-sm d-flex align-items-center" id="darkModeToggle" onclick="toggleDarkMode()">
+          🌙 Mode Gelap
+        </button>
+        <span class="text-white fw-semibold d-none d-md-block">
+          UNIVERSITAS SULTAN AGENG TIRTAYASA
+        </span>
+        <img src="logo-untirta.png" alt="Logo Untirta" height="40">
+      </div>
+
+    </div>
+  </div>
+</nav>
+
+<main class="container-fluid my-4">
+  <div class="tab-content" id="mainTabContent">
+
+    <!-- HALAMAN DASHBOARD -->
+    <div class="tab-pane fade show active" id="nav-dashboard" role="tabpanel">
+      <div class="card shadow-sm">
+        <div class="card-header">
+          <ul class="nav nav-pills card-header-pills" id="clientTab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="client1-tab" data-bs-toggle="tab" data-bs-target="#client1-pane" type="button">Lab.Kontainer</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="client2-tab" data-bs-toggle="tab" data-bs-target="#client2-pane" type="button">Lab.Instrumentasi</button>
+            </li>
+          </ul>
+        </div>
+        <div class="card-body">
+          <div class="tab-content" id="clientTabContent">
+            
+            <!-- Tab Client 1 -->
+            <div class="tab-pane fade show active" id="client1-pane" role="tabpanel">
+              <div class="row">
+                <div class="col-xl-8 mb-4 mb-xl-0">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <small class="text-muted" id="displayDate1">Memuat data...</small>
+                    <div id="status-c1" class="badge bg-secondary text-white px-3 py-2 rounded-pill shadow-sm d-flex align-items-center" style="width: fit-content;">
+                      <span class="d-inline-block bg-white rounded-circle me-2" style="width: 8px; height: 8px;"></span> Menghubungkan...
+                    </div>
+                  </div>
+                  <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                      <h5 class="card-title">Grafik Suhu (°C)</h5>
+                      <div style="position:relative;height:25vh;min-height:200px;"><canvas id="client1TempChart"></canvas></div>
+                    </div>
+                  </div>
+                  <div class="card shadow-sm">
+                    <div class="card-body">
+                      <h5 class="card-title">Grafik Kelembaban (%)</h5>
+                      <div style="position:relative;height:25vh;min-height:200px;"><canvas id="client1HumChart"></canvas></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-4">
+                  <div class="text-center">
+                    <h5 class="mb-3 d-flex justify-content-center align-items-center gap-2"> Analisis Suhu <span id="c1-status-temp" class="badge"></span></h5>
+                    <div style="position:relative;height:125px;"><canvas id="c1-temp-gauge"></canvas></div>
+                    <div class="d-flex justify-content-between px-3 mt-2"><span id="c1-min-temp">Min: ...</span><span id="c1-max-temp">Max: ...</span></div>
+                  </div>
+                  <hr class="my-4">
+                  <div class="text-center">
+                    <h5 class="mb-3 d-flex justify-content-center align-items-center gap-2"> Analisis Kelembaban <span id="c1-status-hum" class="badge"></span></h5>
+                    <div style="position:relative;height:125px;"><canvas id="c1-hum-gauge"></canvas></div>
+                    <div class="d-flex justify-content-between px-3 mt-2"><span id="c1-min-hum">Min: ...</span><span id="c1-max-hum">Max: ...</span></div>
+                  </div>
+                  <div class="mt-3">
+                    <h6 class="text-center">Detail Sensor Individual</h6>
+                    <ul class="list-group list-group-flush" id="c1-sensor-details"></ul>
+                  </div>
+                  <small class="text-muted text-center d-block mt-3" id="c1-latest">Memuat...</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Client 2 -->
+            <div class="tab-pane fade" id="client2-pane" role="tabpanel">
+              <div class="row">
+                <div class="col-xl-8 mb-4 mb-xl-0">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <small class="text-muted" id="displayDate2">Memuat data...</small>
+                    <div id="status-c2" class="badge bg-secondary text-white px-3 py-2 rounded-pill shadow-sm d-flex align-items-center" style="width: fit-content;">
+                      <span class="d-inline-block bg-white rounded-circle me-2" style="width: 8px; height: 8px;"></span> Menghubungkan...
+                    </div>
+                  </div>
+                  <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                      <h5 class="card-title">Grafik Suhu (°C)</h5>
+                      <div style="position:relative;height:25vh;min-height:200px;"><canvas id="client2TempChart"></canvas></div>
+                    </div>
+                  </div>
+                  <div class="card shadow-sm">
+                    <div class="card-body">
+                      <h5 class="card-title">Grafik Kelembaban (%)</h5>
+                      <div style="position:relative;height:25vh;min-height:200px;"><canvas id="client2HumChart"></canvas></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-xl-4">
+                  <div class="text-center">
+                    <h5 class="mb-3 d-flex justify-content-center align-items-center gap-2"> Analisis Suhu <span id="c2-status-temp" class="badge"></span></h5>
+                    <div style="position:relative;height:125px;"><canvas id="c2-temp-gauge"></canvas></div>
+                    <div class="d-flex justify-content-between px-3 mt-2"><span id="c2-min-temp">Min: ...</span><span id="c2-max-temp">Max: ...</span></div>
+                  </div>
+                  <hr class="my-4">
+                  <div class="text-center">
+                    <h5 class="mb-3 d-flex justify-content-center align-items-center gap-2"> Analisis Kelembaban <span id="c2-status-hum" class="badge"></span></h5>
+                    <div style="position:relative;height:125px;"><canvas id="c2-hum-gauge"></canvas></div>
+                    <div class="d-flex justify-content-between px-3 mt-2"><span id="c2-min-hum">Min: ...</span><span id="c2-max-hum">Max: ...</span></div>
+                  </div>
+                  <div class="mt-3">
+                    <h6 class="text-center">Detail Sensor Individual</h6>
+                    <ul class="list-group list-group-flush" id="c2-sensor-details"></ul>
+                  </div>
+                  <small class="text-muted text-center d-block mt-3" id="c2-latest">Memuat...</small>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALAMAN TABEL DATA -->
+    <div class="tab-pane fade" id="nav-tabel" role="tabpanel">
+      <h2 class="mb-4">Tabel Data Sensor</h2>
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="row mb-3 g-2 align-items-end">
+            <div class="col-auto">
+              <label class="form-label mb-1 small text-muted">Filter Sumber</label>
+              <select class="form-select form-select-sm" id="filterSumber">
+                <option value="all">Semua</option>
+                <option value="Lab.Kontainer">Lab.Kontainer</option>
+                <option value="Lab.Instrumentasi">Lab.Instrumentasi</option>
+              </select>
+            </div>
+            <div class="col-auto">
+              <label class="form-label mb-1 small text-muted">Per Halaman</label>
+              <select class="form-select form-select-sm" id="perPage">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </div>
+            <div class="col-auto">
+              <label class="form-label mb-1 small text-muted">Dari Tanggal</label>
+              <input type="date" class="form-control form-control-sm" id="startDate">
+            </div>
+            <div class="col-auto">
+              <label class="form-label mb-1 small text-muted">Sampai Tanggal</label>
+              <input type="date" class="form-control form-control-sm" id="endDate">
+            </div>
+
+            <div class="col-auto ms-auto d-flex align-items-center gap-3">
+              <button class="btn btn-danger btn-sm d-flex align-items-center gap-2 shadow-sm" onclick="resetDatabase()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                  <path d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0V6z"/>
+                  <path fill-rule="evenodd" d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1v1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4H4.118zM2.5 3V2h11v1h-11z"/>
+                </svg> Reset Data
+              </button>
+              <button class="btn btn-success btn-sm d-flex align-items-center gap-2 shadow-sm" onclick="downloadCSV()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-filetype-csv" viewBox="0 0 16 16">
+                  <path fill-rule="evenodd" d="M14 4.5V14a2 2 0 0 1-2 2h-1v-1h1a1 1 0 0 0 1-1V4.5h-2A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v9H2V2a2 2 0 0 1 2-2h5.5zM3.517 14.841a1.13 1.13 0 0 0 .401.823q.195.162.478.252.284.091.665.091.507 0 .859-.158.354-.158.539-.44.187-.284.187-.656 0-.336-.134-.56a1 1 0 0 0-.375-.357 2 2 0 0 0-.566-.21l-.621-.144a1 1 0 0 1-.404-.176.37.37 0 0 1-.144-.299q0-.234.185-.384.188-.152.512-.152.314 0 .518.138.205.136.222.394h.81q-.024-.415-.274-.703-.252-.29-.73-.29-.5 0-.83.19-.328.19-.512.52-.182.327-.182.73 0 .322.13.55t.37.363q.24.181.57.26l.61.153a1 1 0 0 1 .398.176.38.38 0 0 1 .15.306q0 .257-.19.416-.19.16-.54.16-.36 0-.57-.156-.2-.16-.23-.44h-.81zm4.615-1.571v2.66h.792v-1.28h.939q.344 0 .524-.135.18-.135.18-.396t-.18-.396q-.18-.135-.524-.135h-1.731zm1.53.649h-.738v-.483h.738q.182 0 .285.071.104.07.104.241 0 .17-.104.241-.103.07-.285.07m-3.95-1.428h-.826v2.66h.826v-1.127h.808v1.127h.826v-2.66h-.826v.933h-.808z"/>
+                </svg> Unduh CSV
+              </button>
+              <small class="text-muted" id="dataCount">Memuat...</small>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                <tr>
+                  <th>#</th>
+                  <th>Sumber</th>
+                  <th>Waktu</th>
+                  <th>Suhu Rata-rata</th>
+                  <th>Status Suhu</th>
+                  <th>Lembab Rata-rata</th>
+                  <th>Status Lembab</th>
+                  <th>S1 (°C/%)</th>
+                  <th>S2 (°C/%)</th>
+                  <th>S3 (°C/%)</th>
+                  <th>S4 (°C/%)</th>
+                </tr>
+              </thead>
+              <tbody id="tabelBody">
+                <tr><td colspan="9" class="text-center py-4"><div class="spinner-border spinner-border-sm text-secondary me-2"></div>Memuat data dari Firebase...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="mt-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <small class="text-muted" id="paginationInfo"></small>
+            <nav><ul class="pagination pagination-sm mb-0" id="pagination"></ul></nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- HALAMAN TENTANG -->
+    <div class="tab-pane fade" id="nav-tentang" role="tabpanel">
+      <style>
+        .node-card { transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); border-radius: 16px; border: 1px solid #f0f0f0; }
+        .node-card:hover { transform: translateY(-8px); box-shadow: 0 12px 24px rgba(0,0,0,0.08) !important; }
+        .icon-wrapper { width: 75px; height: 75px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto; transition: transform 0.3s ease; }
+        .node-card:hover .icon-wrapper { transform: scale(1.1); }
+        .data-flow { animation: flowData 1.5s infinite ease-in-out; }
+        @keyframes flowData { 0% { transform: translateX(-4px); opacity: 0.5; } 50% { transform: translateX(4px); opacity: 1; } 100% { transform: translateX(-4px); opacity: 0.5; } }
+      </style>
+
+      <div class="row g-4 mt-2">
+        <div class="col-md-6">
+          <div class="card shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-body p-4">
+              <h5 class="card-title fw-bold">🏗️ Arsitektur Sistem</h5>
+              <ul class="list-unstyled mt-4">
+                <li class="mb-3 d-flex align-items-center"><span class="fs-5 me-3">📡</span> <span><strong>ESP Master</strong> — Menghubungkan ke Firebase</span></li>
+                <li class="mb-3 d-flex align-items-center"><span class="fs-5 me-3">🔵</span> <span><strong>Lab.Kontainer</strong> — Mengirim via <span class="badge bg-primary rounded-pill px-3">ESP-NOW</span></span></li>
+                <li class="mb-2 d-flex align-items-center"><span class="fs-5 me-3">🟢</span> <span><strong>Lab.Instrumentasi</strong> — Mengirim via <span class="badge bg-success rounded-pill px-3">HTTP GET</span></span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6">
+          <div class="card shadow-sm h-100" style="border-radius: 16px;">
+            <div class="card-body p-4">
+              <h5 class="card-title fw-bold">🔍 Informasi Penelitian</h5>
+              <ul class="list-unstyled mt-4">
+                <li class="mb-3">
+                  <span class="text-muted small d-block mb-1">Penulis</span>
+                  <strong class="fs-6">Adam Mardhatillah | 3332200024</strong>
+                </li>
+                <li class="mb-3">
+                  <span class="text-muted small d-block mb-1">Dosen Pembimbing 1</span>
+                  <strong class="fs-6">Prof. Dr. Alimuddin, S.T., M.M., M.T.</strong>
+                </li>
+                <li class="mb-0">
+                  <span class="text-muted small d-block mb-1">Dosen Pembimbing 2</span>
+                  <strong class="fs-6">Masjudin S.T., M.Eng.</strong>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mt-4" style="border-radius: 16px;">
+        <div class="card-body p-4 p-md-5">
+          <h5 class="card-title fw-bold mb-4">📖 Tentang Proyek WSN Monitoring</h5>
+          
+          <div class="text-body fs-6" style="text-align: justify; line-height: 1.8;">
+            <p class="mb-3">
+              Proyek ini diinisiasi sebagai solusi pemantauan suhu dan kelembaban udara secara terpusat pada multi ruangan di lingkungan Fakultas Teknik Universitas Sultan Ageng Tirtayasa. Sistem ini mengimplementasikan metode <strong>Wireless Sensor Network (WSN)</strong> yang memungkinkan pengumpulan parameter data lingkungan secara presisi, terukur, dan efisien dari titik lokasi pengamatan yang berbeda.
+            </p>
+            <p class="mb-3">
+              Secara khusus, arsitektur jaringan pada sistem ini dibangun menggunakan <strong>Topologi Star (Bintang)</strong>. Dalam konsep WSN, topologi star menempatkan satu perangkat pusat (<em>Gateway</em> atau <em>Coordinator</em>) yang dikelilingi oleh beberapa perangkat ujung (<em>End Nodes</em>). Seluruh <em>End Nodes</em> dilarang berkomunikasi atau bertukar data antar sesamanya; mereka hanya diizinkan membuka jalur komunikasi searah secara langsung ke perangkat pusat.
+            </p>
+            <p class="mb-3">
+              Implementasi nyata topologi ini diterapkan melalui pembagian peran perangkat keras mikrokontroler <strong>NodeMCU ESP8266</strong>. Node pengirim di Lab. Kontainer (menggunakan protokol ESP-NOW) dan Lab. Instrumentasi (menggunakan protokol HTTP GET) bertindak murni sebagai <em>End Nodes</em> yang berfokus membaca sensor DHT22. Keduanya memancarkan data secara independen ke satu pusat kendali, yaitu <strong>ESP Master</strong> yang bertindak sebagai <em>Gateway</em>. Keunggulan utama dari rancangan ini adalah isolasi kegagalan sistem (<em>fault tolerance</em>). Apabila node sensor di salah satu laboratorium mengalami kerusakan, kehabisan daya, atau kehilangan sinyal, transmisi data dari laboratorium lainnya tidak akan terpengaruh sama sekali.
+            </p>
+            <p class="mb-0">
+              Untuk aspek pengolahan dan visualisasi informasi, ESP Master terintegrasi langsung dengan ekosistem <em>Cloud</em>, menggunakan <strong>Firebase Realtime Database</strong> sebagai pusat penyimpanan memori berkecepatan tinggi, serta <strong>Firebase Hosting</strong> untuk menopang peladen web. Melalui antarmuka <em>dashboard</em> ini, pengguna dapat memantau metrik pergerakan grafik secara langsung (<em>real-time</em>) dan melakukan ekstraksi histori data dalam bentuk CSV untuk keperluan evaluasi dan analisis lanjutan.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm mt-4 mb-5" style="border-radius: 16px;">
+        <div class="card-body p-4 p-md-5">
+          <h5 class="card-title fw-bold mb-5 text-center">🔄 Prosedur Pengiriman Data</h5>
+          
+          <div class="d-flex flex-column flex-lg-row align-items-center justify-content-center gap-3 gap-lg-4 mb-3">
+            
+            <div class="card shadow-sm node-card" style="width: 240px;">
+              <div class="card-body text-center p-4">
+                <div class="icon-wrapper bg-primary bg-opacity-10 text-primary mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="4" y="4" width="16" height="16" rx="2" ry="2"></rect>
+                    <rect x="9" y="9" width="6" height="6"></rect>
+                    <line x1="9" y1="1" x2="9" y2="4"></line>
+                    <line x1="15" y1="1" x2="15" y2="4"></line>
+                    <line x1="9" y1="20" x2="9" y2="23"></line>
+                    <line x1="15" y1="20" x2="15" y2="23"></line>
+                    <line x1="20" y1="9" x2="23" y2="9"></line>
+                    <line x1="20" y1="14" x2="23" y2="14"></line>
+                    <line x1="1" y1="9" x2="4" y2="9"></line>
+                    <line x1="1" y1="14" x2="4" y2="14"></line>
+                  </svg>
+                </div>
+                <h5 class="fw-bold mb-2">Sensor Node</h5>
+                <small class="text-muted d-block" style="font-size: 0.8rem;">Lab.Instrumen & Lab.Kontainer</small>
+              </div>
+            </div>
+
+            <div class="text-center d-flex flex-column align-items-center py-3">
+              <span class="badge bg-primary rounded-pill mb-2 px-3 py-2 shadow-sm">ESP-Now & ESP-Http</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="#0d6efd" class="bi bi-arrow-right data-flow d-none d-lg-block" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="#0d6efd" class="bi bi-arrow-down data-flow d-block d-lg-none mt-2" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L7.5 13.293V1.5A.5.5 0 0 1 8 1z"/></svg>
+            </div>
+
+            <div class="card shadow-sm node-card" style="width: 240px;">
+              <div class="card-body text-center p-4">
+                <div class="icon-wrapper bg-success bg-opacity-10 text-success mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="14" width="20" height="7" rx="2"></rect>
+                    <line x1="6" y1="17.5" x2="6.01" y2="17.5" stroke-width="2.5"></line>
+                    <line x1="10" y1="17.5" x2="10.01" y2="17.5" stroke-width="2.5"></line>
+                    <line x1="12" y1="14" x2="12" y2="7"></line>
+                    <circle cx="12" cy="5" r="2"></circle>
+                  </svg>
+                </div>
+                <h5 class="fw-bold mb-2">Gateway</h5>
+                <small class="text-muted d-block" style="font-size: 0.8rem;">ESP-Master</small>
+              </div>
+            </div>
+
+            <div class="text-center d-flex flex-column align-items-center py-3">
+              <span class="badge bg-warning text-dark rounded-pill mb-2 px-3 py-2 shadow-sm">HTTP</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="#ffc107" class="bi bi-arrow-right data-flow d-none d-lg-block" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z"/></svg>
+              <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" fill="#ffc107" class="bi bi-arrow-down data-flow d-block d-lg-none mt-2" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 1a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L7.5 13.293V1.5A.5.5 0 0 1 8 1z"/></svg>
+            </div>
+
+            <div class="card shadow-sm node-card" style="width: 240px;">
+              <div class="card-body text-center p-4">
+                <div class="icon-wrapper bg-info bg-opacity-10 text-info mb-4">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                    <polyline points="9 15 12 18 18 12"></polyline>
+                  </svg>
+                </div>
+                <h5 class="fw-bold mb-2">Firebase & Hosting</h5>
+                <small class="text-muted d-block lh-sm" style="font-size: 0.8rem;">Monitoring Based on real-time Data</small>
+              </div>
+            </div>
+            
+          </div>
+        </div>
+      </div>
+      
+    </div>
+
+  </div>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "monitoring-suhu-wsn.firebaseapp.com",
+  databaseURL: "https://monitoring-suhu-wsn-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "monitoring-suhu-wsn",
+  storageBucket: "monitoring-suhu-wsn.firebasestorage.app",
+  messagingSenderId: "299509816593",
+  appId: "1:299509816593:web:7fd7fb04cda6e9c47780b0"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const GAUGE_TEMP_MAX = 40;
+const GAUGE_HUM_MAX  = 100;
+
+let c1TempGauge, c1HumGauge, c2TempGauge, c2HumGauge;
+let client1TempChart, client1HumChart, client2TempChart, client2HumChart;
+
+const history = { c1: { labels: [], temps: [], hums: [] }, c2: { labels: [], temps: [], hums: [] } };
+const stats = { c1: { temps: [], hums: [] }, c2: { temps: [], hums: [] } };
+
+let allRows = [];
+let currentPage = 1;
+const historyRows = { c1: [], c2: [] };
+let timeoutC1, timeoutC2;
+const OFFLINE_DELAY = 15000;
+
+function setDeviceStatus(nodeId, isOnline) {
+  const badge = document.getElementById(nodeId);
+  if (!badge) return;
+  if (isOnline) {
+    badge.className = 'badge bg-success text-white px-3 py-2 rounded-pill shadow-sm d-flex align-items-center';
+    badge.innerHTML = '<span class="d-inline-block bg-white rounded-circle me-2" style="width: 8px; height: 8px; box-shadow: 0 0 6px #fff;"></span> Online';
+  } else {
+    badge.className = 'badge bg-danger text-white px-3 py-2 rounded-pill shadow-sm d-flex align-items-center';
+    badge.innerHTML = '<span class="d-inline-block bg-white rounded-circle me-2" style="width: 8px; height: 8px;"></span> Offline';
+  }
+}
+
+const PUSH_CHARS = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';
+function decodeFirebasePushId(id) {
+  let time = 0;
+  for (let i = 0; i < 8; i++) {
+    time = time * 64 + PUSH_CHARS.indexOf(id.charAt(i));
+  }
+  return new Date(time);
+}
+
+// =============================================
+// FUNGSI TABEL & FORMAT DATA
+// =============================================
+function getPerPage() { return parseInt(document.getElementById('perPage').value); }
+function getFilter()  { return document.getElementById('filterSumber').value; }
+function fmtNum(v, dec) { const n = parseFloat(v); return isNaN(n) ? '—' : n.toFixed(dec ?? 2); }
+function fmtTime(ts) { return ts ? new Date(ts).toLocaleString('id-ID') : '—'; }
+
+function buildRow(sumber, data, timestamp) {
+  return {
+    sumber, timestamp,
+    avg_temp: data.Suhu_Rata2 ?? data.avg_temp ?? 0, 
+    avg_hum: data.Lembab_Rata2 ?? data.avg_hum ?? 0,
+    s1_temp: data.Sensor_1?.Suhu, s1_hum: data.Sensor_1?.Lembab,
+    s2_temp: data.Sensor_2?.Suhu, s2_hum: data.Sensor_2?.Lembab,
+    s3_temp: data.Sensor_3?.Suhu, s3_hum: data.Sensor_3?.Lembab,
+    s4_temp: data.Sensor_4?.Suhu, s4_hum: data.Sensor_4?.Lembab,
+  };
+}
+
+// Fungsi Helper untuk Status Suhu & Kelembaban
+function getTempStatus(temp) {
+  if (temp < 24.0) return 'Dingin';
+  if (temp > 27.0) return 'Panas';
+  return 'Normal';
+}
+function getHumStatus(hum) {
+  if (hum < 40.0) return 'Kering';
+  if (hum > 60.0) return 'Lembab';
+  return 'Normal';
+}
+
+function renderTable() {
+  const filter = getFilter();
+  const perPage = getPerPage();
+  
+  const normalizedRows = allRows.map(r => ({
+    ...r,
+    sumberTampil: (r.sumber === 'Lab.Kontener') ? 'Lab.Kontainer' : r.sumber
+  }));
+
+  const filtered = filter === 'all' ? normalizedRows : normalizedRows.filter(r => r.sumberTampil === filter);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / perPage));
+  if (currentPage > totalPages) currentPage = totalPages;
+
+  const start = (currentPage - 1) * perPage;
+  const slice = filtered.slice(start, start + perPage);
+  const tbody = document.getElementById('tabelBody');
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="11" class="text-center">Belum ada data.</td></tr>`;
+    document.getElementById('dataCount').textContent = '0 baris';
+    document.getElementById('paginationInfo').textContent = '';
+    document.getElementById('pagination').innerHTML = '';
+    return;
+  }
+
+  tbody.innerHTML = slice.map((row, idx) => {
+    const badgeClass = row.sumberTampil === 'Lab.Kontainer' ? 'bg-primary' : 'bg-success';
+    
+    // Menentukan Status dan Warna Label untuk Tabel
+    const statTemp = getTempStatus(row.avg_temp);
+    const statHum = getHumStatus(row.avg_hum);
+    
+    const tempBadge = statTemp === 'Dingin' ? 'bg-info text-dark' : (statTemp === 'Panas' ? 'bg-danger' : 'bg-success');
+    const humBadge = statHum === 'Kering' ? 'bg-warning text-dark' : (statHum === 'Lembab' ? 'bg-primary' : 'bg-success');
+
+    return `<tr>
+      <td>${start + idx + 1}</td>
+      <td><span class="badge ${badgeClass}">${row.sumberTampil}</span></td>
+      <td>${fmtTime(row.timestamp)}</td>
+      <td><strong>${fmtNum(row.avg_temp)} °C</strong></td>
+      <td><span class="badge ${tempBadge}">${statTemp}</span></td>
+      <td><strong>${fmtNum(row.avg_hum)} %</strong></td>
+      <td><span class="badge ${humBadge}">${statHum}</span></td>
+      <td>${fmtNum(row.s1_temp, 2)}/${fmtNum(row.s1_hum, 2)}</td>
+      <td>${fmtNum(row.s2_temp, 2)}/${fmtNum(row.s2_hum, 2)}</td>
+      <td>${fmtNum(row.s3_temp, 2)}/${fmtNum(row.s3_hum, 2)}</td>
+      <td>${fmtNum(row.s4_temp, 2)}/${fmtNum(row.s4_hum, 2)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('dataCount').textContent = `${filtered.length} baris`;
+  document.getElementById('paginationInfo').textContent = `Menampilkan ${start + 1}–${Math.min(start + perPage, filtered.length)} dari ${filtered.length} data`;
+  
+  const nav = document.getElementById('pagination');
+  let html = `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" onclick="goPage(${currentPage - 1})">‹</a></li>`;
+  for (let p = 1; p <= totalPages; p++) {
+    if (totalPages > 7 && Math.abs(p - currentPage) > 2 && p !== 1 && p !== totalPages) {
+      if (p === 2 || p === totalPages - 1) html += `<li class="page-item disabled"><a class="page-link">…</a></li>`;
+      continue;
+    }
+    html += `<li class="page-item ${p === currentPage ? 'active' : ''}"><a class="page-link" href="#" onclick="goPage(${p})">${p}</a></li>`;
+  }
+  html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" onclick="goPage(${currentPage + 1})">›</a></li>`;
+  nav.innerHTML = html;
+}
+
+function goPage(p) { event.preventDefault(); currentPage = p; renderTable(); }
+function rebuildAllRows() {
+  allRows = [...historyRows.c1, ...historyRows.c2].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  renderTable();
+}
+
+document.getElementById('filterSumber').addEventListener('change', () => { currentPage = 1; renderTable(); });
+document.getElementById('perPage').addEventListener('change', () => { currentPage = 1; renderTable(); });
+document.getElementById('startDate').addEventListener('change', () => { currentPage = 1; renderTable(); });
+document.getElementById('endDate').addEventListener('change', () => { currentPage = 1; renderTable(); });
+
+// =============================================
+// FUNGSI GRAFIK & GAUGE
+// =============================================
+const gaugeTextPlugin = {
+  id: 'gaugeText',
+  afterDraw(chart) {
+    const { ctx } = chart;
+    const value = parseFloat(chart.options.plugins.gaugeText.value).toFixed(2);
+    if (isNaN(value)) return;
+    const text = chart.options.plugins.gaugeText.text;
+    const unit = chart.options.plugins.gaugeText.unit;
+    ctx.save();
+    const x = (chart.chartArea.left + chart.chartArea.right) / 2;
+    const y = (chart.chartArea.top + chart.chartArea.bottom) / 1.5;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    
+    const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+    
+    ctx.font = 'bold 36px sans-serif'; 
+    ctx.fillStyle = isDark ? '#f8f9fa' : '#212529'; 
+    ctx.fillText(`${value}${unit}`, x, y);
+    
+    ctx.font = '16px sans-serif'; 
+    ctx.fillStyle = isDark ? '#adb5bd' : '#6c757d'; 
+    ctx.fillText(text, x, y + 30);
+    ctx.restore();
+  }
+};
+
+function createSingleDatasetChart(ctx, label, color) {
+  const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+  const textColor = isDark ? '#f8f9fa' : '#6c757d'; 
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+
+  const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+  if (color.includes('255,99,132')) { 
+    gradient.addColorStop(0, 'rgba(255, 99, 132, 0.6)'); 
+    gradient.addColorStop(1, 'rgba(255, 99, 132, 0.0)'); 
+  } else { 
+    gradient.addColorStop(0, 'rgba(54, 162, 235, 0.6)');
+    gradient.addColorStop(1, 'rgba(54, 162, 235, 0.0)');
+  }
+
+  return new Chart(ctx, { 
+    type: 'line', 
+    data: { 
+      labels: [], 
+      datasets: [{ 
+        label: label, 
+        data: [], 
+        borderColor: color, 
+        backgroundColor: gradient,
+        borderWidth: 2,
+        tension: 0.4,         
+        fill: true,           
+        pointRadius: 0,       
+        pointHoverRadius: 6,  
+        pointHitRadius: 10
+      }] 
+    }, 
+    options: { 
+      responsive: true, 
+      maintainAspectRatio: false, 
+      interaction: {
+        mode: 'index',
+        intersect: false,
+      },
+      scales: { 
+        y: { 
+          beginAtZero: false,
+          grace: '15%',
+          ticks: {
+            stepSize: 1, 
+            color: textColor, 
+            font: { size: 11, weight: 'bold' }
+          },
+          grid: { color: gridColor } 
+        },
+        x: {
+          ticks: {
+            color: textColor, 
+            autoSkip: false, 
+            maxRotation: 45, 
+            minRotation: 45,
+            font: { size: 11, weight: 'bold' }
+          },
+          grid: { color: gridColor } 
+        }
+      }, 
+      plugins: { 
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: isDark ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.8)',
+          titleColor: isDark ? '#000' : '#fff',
+          bodyColor: isDark ? '#000' : '#fff',
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: {
+            label: function(context) {
+              return context.dataset.label + ': ' + parseFloat(context.parsed.y).toFixed(2);
+            }
+          }
+        }
+      } 
+    } 
+  });
+}
+
+function updateSingleDatasetChart(chart, labels, data) { if (!chart) return; chart.data.labels = labels; chart.data.datasets[0].data = data; chart.update('none'); }
+function createGauge(ctx, text, unit, max) { return new Chart(ctx, { type: 'doughnut', data: { datasets: [{ data: [0, max], backgroundColor: ['#0d6efd', '#e9ecef'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, circumference: 180, rotation: 270, cutout: '70%', plugins: { tooltip: { enabled: false }, legend: { display: false }, gaugeText: { text: text, unit: unit, value: 0 } } }, plugins: [gaugeTextPlugin] }); }
+function updateGauge(chart, value, max) { if (!chart) return; value = parseFloat(value); if (isNaN(value)) value = 0; chart.data.datasets[0].data[0] = value; chart.data.datasets[0].data[1] = Math.max(0, max - value); chart.data.datasets[0].backgroundColor[0] = value > (max * 0.8) ? '#dc3545' : '#0d6efd'; chart.options.plugins.gaugeText.value = value; chart.update('none'); }
+
+function updateAnalysisPane(prefix, avgTemp, avgHum, minTemp, maxTemp, minHum, maxHum, latestTs, individuals) {
+  const fmt = (v) => parseFloat(v).toFixed(2);
+  document.getElementById(`${prefix}-max-temp`).innerHTML = `Max: <span class="badge bg-danger">${fmt(maxTemp)} °C</span>`;
+  document.getElementById(`${prefix}-min-temp`).innerHTML = `Min: <span class="badge bg-primary">${fmt(minTemp)} °C</span>`;
+  document.getElementById(`${prefix}-max-hum`).innerHTML = `Max: <span class="badge bg-danger">${fmt(maxHum)} %</span>`;
+  document.getElementById(`${prefix}-min-hum`).innerHTML = `Min: <span class="badge bg-primary">${fmt(minHum)} %</span>`;
+  document.getElementById(`${prefix}-latest`).innerText = `Data terakhir: ${latestTs}`;
+
+  updateGauge(prefix === 'c1' ? c1TempGauge : c2TempGauge, avgTemp, GAUGE_TEMP_MAX);
+  updateGauge(prefix === 'c1' ? c1HumGauge : c2HumGauge, avgHum, GAUGE_HUM_MAX);
+ 
+  const tempBadge = document.getElementById(`${prefix}-status-temp`);
+  if (tempBadge) {
+    if (avgTemp < 24.0) {
+      tempBadge.className = 'badge bg-info text-dark fs-6 shadow-sm';
+      tempBadge.innerHTML = '❄️ Dingin';
+    } else if (avgTemp > 27.0) {
+      tempBadge.className = 'badge bg-danger fs-6 shadow-sm';
+      tempBadge.innerHTML = '🔥 Panas';
+    } else {
+      tempBadge.className = 'badge bg-success fs-6 shadow-sm';
+      tempBadge.innerHTML = '✅ Normal';
+    }
+  }
+
+  const humBadge = document.getElementById(`${prefix}-status-hum`);
+  if (humBadge) {
+    if (avgHum < 40.0) {
+      humBadge.className = 'badge bg-warning text-dark fs-6 shadow-sm';
+      humBadge.innerHTML = '🌵 Kering';
+    } else if (avgHum > 60.0) {
+      humBadge.className = 'badge bg-primary fs-6 shadow-sm';
+      humBadge.innerHTML = '💧 Lembab';
+    } else {
+      humBadge.className = 'badge bg-success fs-6 shadow-sm';
+      humBadge.innerHTML = '✅ Normal';
+    }
+  }
+  
+  const detailsList = document.getElementById(`${prefix}-sensor-details`);
+  if (detailsList && individuals) {
+    detailsList.innerHTML = '';
+    for (let i = 1; i <= 4; i++) {
+      const temp = parseFloat(individuals['Sensor_' + i]?.Suhu || 0).toFixed(2);
+      const hum = parseFloat(individuals['Sensor_' + i]?.Lembab || 0).toFixed(2);
+      detailsList.innerHTML += `<li class="list-group-item d-flex justify-content-between"><span>Sensor ${i}:</span><span class="fw-bold">${temp}°C / ${hum}%</span></li>`;
+    }
+  }
+}
+
+// =============================================
+// FUNGSI UNDUH CSV
+// =============================================
+async function downloadCSV() {
+  const pass = prompt("Masukkan password untuk mengunduh data CSV:");
+  if (pass === null) return; 
+  if (pass !== "") {
+    alert("❌ Password salah! Anda tidak diizinkan mengunduh data penelitian.");
+    return;
+  }
+
+  const filter = document.getElementById('filterSumber').value; 
+  const startDate = document.getElementById('startDate').value;
+  const endDate = document.getElementById('endDate').value;
+
+  document.getElementById('dataCount').innerText = "⏳ Sedang menarik data dari Server... Tunggu sebentar.";
+
+  try {
+    let csvRows = []; 
+    let dataFound = false;
+
+    const processData = (snap, sumberNama) => {
+      snap.forEach(child => {
+        const data = child.val();
+        if(!data || data.Suhu_Rata2 === undefined) return;
+
+        const timestamp = decodeFirebasePushId(child.key);
+        const rowDateOnly = timestamp.toISOString().split('T')[0];
+
+        const matchStart = (!startDate || rowDateOnly >= startDate);
+        const matchEnd = (!endDate || rowDateOnly <= endDate);
+
+        if (matchStart && matchEnd) {
+          dataFound = true;
+          const timeStr = timestamp.toLocaleString('id-ID');
+          const f = (val) => val != null && !isNaN(val) ? parseFloat(val).toFixed(2).replace('.', ',') : '-';
+          
+          const statTemp = getTempStatus(data.Suhu_Rata2);
+          const statHum = getHumStatus(data.Lembab_Rata2);
+
+          let rowData = [
+            sumberNama, timeStr,
+            f(data.Suhu_Rata2), statTemp,       
+            f(data.Lembab_Rata2), statHum,      
+            f(data.Sensor_1?.Suhu), f(data.Sensor_1?.Lembab),
+            f(data.Sensor_2?.Suhu), f(data.Sensor_2?.Lembab),
+            f(data.Sensor_3?.Suhu), f(data.Sensor_3?.Lembab),
+            f(data.Sensor_4?.Suhu), f(data.Sensor_4?.Lembab)
+          ];
+          
+          csvRows.push({
+            timeObj: timestamp,
+            csvString: rowData.join(";")
+          });
+        }
+      });
+    };
+
+    if (filter === 'all' || filter === 'Lab.Kontainer') {
+      const snap1 = await db.ref('/Sensor/ESP-NOW_Client1').orderByKey().once('value');
+      processData(snap1, 'Lab.Kontainer');
+    }
+    if (filter === 'all' || filter === 'Lab.Instrumentasi') {
+      const snap2 = await db.ref('/Sensor/HTTP_Client2').orderByKey().once('value');
+      processData(snap2, 'Lab.Instrumentasi');
+    }
+
+    if (!dataFound) {
+      alert("Tidak ada data sensor pada rentang tanggal tersebut.");
+      document.getElementById('dataCount').innerText = "Data tidak ditemukan.";
+    } else {
+      
+      csvRows.sort((a, b) => b.timeObj - a.timeObj);
+
+      let csvContent = "Sumber Data;Waktu Rekam;Suhu Rata-rata (°C);Status Suhu;Lembab Rata-rata (%);Status Kelembaban;S1 Suhu (°C);S1 Lembab (%);S2 Suhu (°C);S2 Lembab (%);S3 Suhu (°C);S3 Lembab (%);S4 Suhu (°C);S4 Lembab (%)\n";
+
+      csvRows.forEach(row => {
+        csvContent += row.csvString + "\n";
+      });
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.setAttribute("href", url);
+      
+      const tgl = new Date().toISOString().split('T')[0];
+      link.setAttribute("download", filter === 'all' ? `Data_WSN_Semua_${tgl}.csv` : `Data_WSN_${filter}_${tgl}.csv`);
+      
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      document.getElementById('dataCount').innerText = "✅ Unduhan Selesai!";
+      setTimeout(() => renderTable(), 3000);
+    }
+  } catch (error) {
+    alert("Terjadi kesalahan sistem: " + error.message);
+    document.getElementById('dataCount').innerText = "Gagal mengunduh.";
+  }
+}
+
+// =============================================
+// FUNGSI PEMROSESAN DATA BATCH (DATA LOGGER)
+// =============================================
+function processFirebaseSnapshot(snapshot, clientId, sourceName) {
+  const h = history[clientId];
+  const s = stats[clientId];
+  const hr = historyRows[clientId];
+
+  h.labels = []; h.temps = []; h.hums = [];
+  hr.length = 0; s.temps = []; s.hums = [];
+  
+  let latestData = null;
+  let latestTimeStr = "—";
+  let latestTimestamp = null;
+
+  if (snapshot.exists()) {
+    snapshot.forEach(childSnap => {
+      const pushId = childSnap.key;
+      const data = childSnap.val();
+      if (!data) return;
+
+      const rawTemp = data.Suhu_Rata2 ?? data.avg_temp ?? data.suhu ?? data.temperature;
+      const rawHum  = data.Lembab_Rata2 ?? data.avg_hum ?? data.lembab ?? data.humidity;
+      
+      const avgTemp = rawTemp !== undefined ? parseFloat(parseFloat(rawTemp).toFixed(2)) : 0;
+      const avgHum  = rawHum  !== undefined ? parseFloat(parseFloat(rawHum).toFixed(2))  : 0;
+
+      let timestamp;
+      try {
+        timestamp = decodeFirebasePushId(pushId);
+      } catch (e) {
+        timestamp = new Date();
+      }
+      
+      const timeStr = timestamp.toLocaleTimeString('id-ID');
+      
+      h.labels.push(timeStr);
+      h.temps.push(avgTemp);
+      h.hums.push(avgHum);
+      
+      s.temps.push(avgTemp);
+      s.hums.push(avgHum);
+      
+      hr.unshift(buildRow(sourceName, data, timestamp.toISOString()));
+      
+      latestData = data;
+      latestTimeStr = timeStr;
+      latestTimestamp = timestamp;
+    });
+  }
+
+  if (latestData) {
+    const tempChart = clientId === 'c1' ? client1TempChart : client2TempChart;
+    const humChart = clientId === 'c1' ? client1HumChart : client2HumChart;
+    
+    updateSingleDatasetChart(tempChart, h.labels.slice(-30), h.temps.slice(-30));
+    updateSingleDatasetChart(humChart, h.labels.slice(-30), h.hums.slice(-30));
+
+    const displayDateId = clientId === 'c1' ? 'displayDate1' : 'displayDate2';
+    const displayDateEl = document.getElementById(displayDateId);
+    if (displayDateEl && latestTimestamp) {
+      displayDateEl.innerText = `Data untuk tanggal: ${latestTimestamp.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`;
+    }
+    
+    updateAnalysisPane(
+        clientId, 
+        latestData.Suhu_Rata2 ?? latestData.avg_temp ?? 0, 
+        latestData.Lembab_Rata2 ?? latestData.avg_hum ?? 0, 
+        s.temps.length ? Math.min(...s.temps) : 0, 
+        s.temps.length ? Math.max(...s.temps) : 0, 
+        s.hums.length ? Math.min(...s.hums) : 0, 
+        s.hums.length ? Math.max(...s.hums) : 0, 
+        latestTimeStr, 
+        latestData 
+    );
+  }
+}
+
+// =============================================
+// FITUR TEMA DARK MODE
+// =============================================
+function toggleDarkMode() {
+  const htmlEl = document.documentElement;
+  const currentTheme = htmlEl.getAttribute('data-bs-theme');
+  const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+  
+  htmlEl.setAttribute('data-bs-theme', newTheme);
+  localStorage.setItem('wsn_theme', newTheme);
+  
+  const btn = document.getElementById('darkModeToggle');
+  if (newTheme === 'dark') {
+    btn.innerHTML = '☀️ Mode Terang';
+    btn.classList.replace('btn-outline-light', 'btn-outline-warning');
+  } else {
+    btn.innerHTML = '🌙 Mode Gelap';
+    btn.classList.replace('btn-outline-warning', 'btn-outline-light');
+  }
+  
+  const isDark = newTheme === 'dark';
+  const textColor = isDark ? '#f8f9fa' : '#6c757d';
+  const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+
+  const charts = [client1TempChart, client1HumChart, client2TempChart, client2HumChart];
+  charts.forEach(chart => {
+    if (chart) {
+      chart.options.scales.x.ticks.color = textColor;
+      chart.options.scales.y.ticks.color = textColor;
+      chart.options.scales.x.grid.color = gridColor;
+      chart.options.scales.y.grid.color = gridColor;
+      chart.update('none');
+    }
+  });
+
+  if(c1TempGauge) c1TempGauge.update('none');
+  if(c1HumGauge) c1HumGauge.update('none');
+  if(c2TempGauge) c2TempGauge.update('none');
+  if(c2HumGauge) c2HumGauge.update('none');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const savedTheme = localStorage.getItem('wsn_theme') || 'light';
+  document.documentElement.setAttribute('data-bs-theme', savedTheme);
+  
+  const btn = document.getElementById('darkModeToggle');
+  if (savedTheme === 'dark' && btn) {
+    btn.innerHTML = '☀️ Mode Terang';
+    btn.classList.replace('btn-outline-light', 'btn-outline-warning');
+  }
+});
+
+function resetDatabase() {
+  const pass = prompt("⚠️ PERINGATAN: Aksi ini akan menghapus data di Firebase secara permanen!\n\nMasukkan password untuk melanjutkan:");
+  if (pass === null) return; 
+  if (pass !== "") {
+    alert("❌ Password salah! Anda tidak memiliki izin untuk mereset database.");
+    return;
+  }
+
+  const opsi = prompt("Ketik '1' untuk hapus data Lab.Kontainer\nKetik '2' untuk hapus data Lab.Instrumentasi\nKetik 'SEMUA' untuk mereset seluruh database:");
+  if (opsi === '1') {
+    if(confirm("Yakin ingin MENGHAPUS SEMUA DATA Lab.Kontainer?")) {
+      db.ref('/Sensor/ESP-NOW_Client1').remove().then(() => alert("✅ Data Lab.Kontainer berhasil direset!")).catch((error) => alert("Gagal menghapus: " + error.message));
+    }
+  } else if (opsi === '2') {
+    if(confirm("Yakin ingin MENGHAPUS SEMUA DATA Lab.Instrumentasi?")) {
+      db.ref('/Sensor/HTTP_Client2').remove().then(() => alert("✅ Data Lab.Instrumentasi berhasil direset!")).catch((error) => alert("Gagal menghapus: " + error.message));
+    }
+  } else if (opsi === 'SEMUA') {
+    if(confirm("YAKIN INGIN MENGHAPUS SELURUH DATABASE? Aksi ini tidak bisa dibatalkan!")) {
+      db.ref('/Sensor/ESP-NOW_Client1').remove();
+      db.ref('/Sensor/HTTP_Client2').remove().then(() => alert("✅ Seluruh database berhasil dikosongkan!")).catch((error) => alert("Gagal menghapus: " + error.message));
+    }
+  } else {
+    alert("Batal. Pilihan tidak valid.");
+  }
+}
+
+// =============================================
+// PERBAIKAN: FUNGSI WAKTU DENGAN HARI & TANGGAL
+// =============================================
+function updateClockWIB() {
+  const clockElement = document.getElementById('clockWIB');
+  if (!clockElement) return;
+  const now = new Date();
+  
+  // Array untuk Hari dan Bulan
+  const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const namaBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  
+  // Mengambil komponen tanggal
+  const hari = namaHari[now.getDay()];
+  const tanggal = now.getDate();
+  const bulan = namaBulan[now.getMonth()];
+  const tahun = now.getFullYear();
+  const formatTanggal = `${hari}, ${tanggal} ${bulan} ${tahun}`;
+
+  // Mengambil komponen waktu
+  const timeString = now.toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+  
+  // Tampilkan ke HTML
+  clockElement.innerHTML = `🕒 ${formatTanggal} | ${timeString.replace(/\./g, ':')} WIB`;
+}
+
+setInterval(updateClockWIB, 1000);
+updateClockWIB();
+
+// =============================================
+// INISIALISASI & FIREBASE LISTENERS 
+// =============================================
+document.addEventListener('DOMContentLoaded', () => {
+  localStorage.removeItem('wsn_history');
+  localStorage.removeItem('wsn_stats');
+  localStorage.removeItem('wsn_historyRows');
+
+  client1TempChart = createSingleDatasetChart(document.getElementById('client1TempChart').getContext('2d'), 'Suhu (°C)', 'rgba(255,99,132,1)');
+  client1HumChart = createSingleDatasetChart(document.getElementById('client1HumChart').getContext('2d'), 'Kelembaban (%)', 'rgba(54,162,235,1)');
+  client2TempChart = createSingleDatasetChart(document.getElementById('client2TempChart').getContext('2d'), 'Suhu (°C)', 'rgba(255,99,132,1)');
+  client2HumChart = createSingleDatasetChart(document.getElementById('client2HumChart').getContext('2d'), 'Kelembaban (%)', 'rgba(54,162,235,1)');
+
+  c1TempGauge = createGauge(document.getElementById('c1-temp-gauge').getContext('2d'), 'Suhu', '°C', GAUGE_TEMP_MAX);
+  c1HumGauge = createGauge(document.getElementById('c1-hum-gauge').getContext('2d'), 'Lembab', '%', GAUGE_HUM_MAX);
+  c2TempGauge = createGauge(document.getElementById('c2-temp-gauge').getContext('2d'), 'Suhu', '°C', GAUGE_TEMP_MAX);
+  c2HumGauge = createGauge(document.getElementById('c2-hum-gauge').getContext('2d'), 'Lembab', '%', GAUGE_HUM_MAX);
+
+  db.ref('/Sensor/ESP-NOW_Client1')
+    .orderByKey()
+    .limitToLast(500)
+    .on('value', snap => {
+      if (snap.exists()) {
+        setDeviceStatus('status-c1', true);
+        clearTimeout(timeoutC1);
+        timeoutC1 = setTimeout(() => { setDeviceStatus('status-c1', false); }, OFFLINE_DELAY);
+      }
+      processFirebaseSnapshot(snap, 'c1', 'Lab.Kontainer');
+      rebuildAllRows(); 
+    }, (error) => {
+      setDeviceStatus('status-c1', false);
+      console.error("Firebase Error (C1):", error);
+      rebuildAllRows();
+    });
+
+  db.ref('/Sensor/HTTP_Client2')
+    .orderByKey()
+    .limitToLast(500)
+    .on('value', snap => {
+      if (snap.exists()) {
+        setDeviceStatus('status-c2', true);
+        clearTimeout(timeoutC2);
+        timeoutC2 = setTimeout(() => { setDeviceStatus('status-c2', false); }, OFFLINE_DELAY);
+      }
+      processFirebaseSnapshot(snap, 'c2', 'Lab.Instrumentasi');
+      rebuildAllRows(); 
+    }, (error) => {
+      setDeviceStatus('status-c2', false);
+      console.error("Firebase Error (C2):", error);
+      rebuildAllRows();
+    });
+});
+</script>
+</body>
+</html>
