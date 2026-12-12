@@ -6,8 +6,8 @@
 
 // --- Konfigurasi Jaringan ---
 const char* ssid = "UNTIRTA";
-const char* password = "untirtajawara";
-const char* masterIpAddress = "10.17.148.13"; 
+const char* password = "YOUR_WIFI_PASSWORD";
+const char* masterIpAddress = "YOUR_SSID"; 
 
 // --- Konfigurasi Sensor ---
 #define DHTTYPE DHT22
